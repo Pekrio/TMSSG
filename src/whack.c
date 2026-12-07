@@ -141,13 +141,13 @@ void all_draw() {
     draw_life();
   } else {
     if (player2.life <= 0) {
-      int x = MeasureText("BlUE WINS!", 40);
-      DrawText("BlUE WINS!", WINDOW_WIDTH / 2 - (x / 2), WINDOW_HEIGHT / 2 - 20,
-               40, BLUE);
+      int x = MeasureText("PLAYER 1 WINS!", 40);
+      DrawText("PLAYER 1 WINS!", WINDOW_WIDTH / 2 - (x / 2),
+               WINDOW_HEIGHT / 2 - 20, 40, player1.color);
     } else if (player1.life <= 0) {
-      int x = MeasureText("RED WINS!", 40);
-      DrawText("RED WINS!", WINDOW_WIDTH / 2 - (x / 2), WINDOW_HEIGHT / 2 - 20,
-               40, RED);
+      int x = MeasureText("PLAYER 2 WINS!", 40);
+      DrawText("PLAYER 2 WINS!", WINDOW_WIDTH / 2 - (x / 2),
+               WINDOW_HEIGHT / 2 - 20, 40, player2.color);
     }
   }
 }
