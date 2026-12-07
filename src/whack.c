@@ -1,5 +1,4 @@
 #include <raylib.h>
-
 typedef enum { UP, DOWN, LEFT, RIGHT, CENTER, NONE } PlayerPos;
 
 typedef struct {
@@ -10,8 +9,8 @@ typedef struct {
 } Timer;
 
 typedef struct {
-  int direction;
-  int old_direction;
+  short direction;
+  short old_direction;
   short life;
   Vector2 pos;
   float radius;
@@ -19,7 +18,7 @@ typedef struct {
 } Player;
 
 typedef struct {
-  int direction;
+  short direction;
   Vector2 startPos;
   Vector2 endPos;
   float thick;
@@ -27,13 +26,19 @@ typedef struct {
 } Line;
 
 // Local Variables
-int WINDOW_WIDTH = 800;
-int WINDOW_HEIGHT = 600;
 
+// System Wide
+short WINDOW_WIDTH = 800;
+short WINDOW_HEIGHT = 600;
+
+bool win = false;
+
+// Players
 Player player1 = {0};
+Player player2 = {0};
+
 Timer player1_move_timer = {0};
 
-Player player2 = {0};
 Timer player2_move_timer = {0};
 Timer player2_attack_timer = {0};
 bool p2ismoving = false;
@@ -104,6 +109,11 @@ void init_game() {
   player1line.direction = NONE;
 }
 
+int check_win() {
+  if (player1.life <= 0 || player2.life <= 0) {
+    win = true;
+  }
+}
 int main() {
   InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Whack");
   init_game();
@@ -112,19 +122,34 @@ int main() {
     ClearBackground(BLACK);
     all_draw();
     EndDrawing();
-    input();
-    all_timers();
+    if (!win) {
+      input();
+      all_timers();
+    }
+    check_win();
   }
 }
 
 void all_draw() {
-  if (player2.direction != NONE) {
-    DrawCircleV(player2.pos, player2.radius, player2.color);
+  if (!win) {
+    if (player2.direction != NONE) {
+      DrawCircleV(player2.pos, player2.radius, player2.color);
+    }
+    DrawCircleV(player1.pos, player1.radius, player1.color);
+    DrawLineEx(player1line.startPos, player1line.endPos, player1line.thick,
+               player1line.color);
+    draw_life();
+  } else {
+    if (player2.life <= 0) {
+      int x = MeasureText("BlUE WINS!", 40);
+      DrawText("BlUE WINS!", WINDOW_WIDTH / 2 - (x / 2), WINDOW_HEIGHT / 2 - 20,
+               40, BLUE);
+    } else if (player1.life <= 0) {
+      int x = MeasureText("RED WINS!", 40);
+      DrawText("RED WINS!", WINDOW_WIDTH / 2 - (x / 2), WINDOW_HEIGHT / 2 - 20,
+               40, RED);
+    }
   }
-  DrawCircleV(player1.pos, player1.radius, player1.color);
-  DrawLineEx(player1line.startPos, player1line.endPos, player1line.thick,
-             player1line.color);
-  draw_life();
 }
 
 void draw_life() {
@@ -199,29 +224,51 @@ void change_player2() {
 
 void input() {
 
-  bool up_pressed = IsKeyDown(KEY_UP);
+  bool player1_up_pressed = IsKeyPressed(KEY_UP);
+  bool player1_down_pressed = IsKeyPressed(KEY_DOWN);
+  bool player1_right_pressed = IsKeyPressed(KEY_RIGHT);
+  bool player1_left_pressed = IsKeyPressed(KEY_LEFT);
+  bool player2_up_pressed = IsKeyDown('W');
+  bool player2_down_pressed = IsKeyDown('S');
+  bool player2_right_pressed = IsKeyDown('D');
+  bool player2_left_pressed = IsKeyDown('A');
 
+  // player1 input
+  if (player1_up_pressed) {
+    player1.direction = UP;
+    activate_player1_move_timer();
+  } else if (player1_down_pressed) {
+    player1.direction = DOWN;
+    activate_player1_move_timer();
+  } else if (player1_right_pressed) {
+    player1.direction = RIGHT;
+    activate_player1_move_timer();
+
+  } else if (player1_left_pressed) {
+    player1.direction = LEFT;
+    activate_player1_move_timer();
+  }
   // player2 input;
   if (player2_move_timer.active == false) {
-    if (up_pressed) {
+    if (player2_up_pressed) {
       p2ismoving = true;
       player2.old_direction = UP;
       p2now = GetTime();
       activate_player2_move_timer();
 
-    } else if (IsKeyDown(KEY_DOWN)) {
+    } else if (player2_down_pressed) {
       p2ismoving = true;
       player2.old_direction = DOWN;
       p2now = GetTime();
       activate_player2_move_timer();
 
-    } else if (IsKeyDown(KEY_RIGHT)) {
+    } else if (player2_right_pressed) {
       p2ismoving = true;
       player2.old_direction = RIGHT;
       p2now = GetTime();
       activate_player2_move_timer();
 
-    } else if (IsKeyDown(KEY_LEFT)) {
+    } else if (player2_left_pressed) {
       p2ismoving = true;
       player2.old_direction = LEFT;
       p2now = GetTime();
@@ -230,28 +277,12 @@ void input() {
       p2ismoving = false;
     }
   }
-
-  // player1 input
-  if (IsKeyPressed('W')) {
-    player1.direction = UP;
-    activate_player1_move_timer();
-  } else if (IsKeyPressed('S')) {
-    player1.direction = DOWN;
-    activate_player1_move_timer();
-  } else if (IsKeyPressed('D')) {
-    player1.direction = RIGHT;
-    activate_player1_move_timer();
-
-  } else if (IsKeyPressed('A')) {
-    player1.direction = LEFT;
-    activate_player1_move_timer();
-  }
-
   attack();
 }
 
 void player1_attack() {
-  if (player1line.direction == player2.direction && IsKeyPressed(KEY_SPACE)) {
+  if (player1line.direction == player2.direction && IsKeyPressed(KEY_SPACE) &&
+      player1line.direction != NONE) {
     player2.life -= 2;
   }
 }
