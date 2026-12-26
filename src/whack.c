@@ -1,4 +1,6 @@
 #include <raylib.h>
+
+// Structures
 typedef enum { UP, DOWN, LEFT, RIGHT, CENTER, NONE } PlayerPos;
 
 typedef struct {
@@ -35,8 +37,10 @@ bool win = false;
 
 // Players
 Player player1 = {0};
+
 Player player2 = {0};
 
+// Timers
 Timer player1_move_timer = {0};
 
 Timer player2_move_timer = {0};
@@ -46,6 +50,8 @@ bool p2afk = false;
 double p2now = 1000;
 double p2_disapper_cooldown = 0.3;
 
+
+// Extras
 Line player1line = {0};
 
 // Functions Declaration
@@ -56,7 +62,9 @@ void draw_player1_line(void);
 void draw_life(void);
 
 void input(void);
+
 void attack(void);
+void player2_attack(void);
 
 void all_timers(void);
 
@@ -71,7 +79,6 @@ void deactivate_player2_move_timer(void);
 void update_player2_attack_timer(void);
 void activate_player2_attack_timer(void);
 void deactivate_player2_attack_timer(void);
-void player2_attack(void);
 
 void change_player2(void);
 void check_player2_afk(void);
