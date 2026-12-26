@@ -1,4 +1,4 @@
-# The Minimalist Split-Scren Game
+# The Minimalist Split-Screen Game
 Had you ever get in this situation?  
 
 You wanna play some games with your friends at your house, but then you perceive that there is no more good split-screen games :(.
