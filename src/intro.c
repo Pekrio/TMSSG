@@ -1,7 +1,9 @@
 #include <raylib.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <settings.h>
+#include <whack.h>
 
 // Global Variables
 #define WINDOW_WIDTH 800
@@ -11,7 +13,8 @@
 
 typedef enum{
   START_SCREEN,
-  CHOOSE_GAME_SCREEN
+  CHOOSE_GAME_SCREEN,
+  WHACK_SCREEN
 } GameScreen;
 
 typedef struct{
@@ -44,6 +47,7 @@ static ScreenLogic screen = {0};
 int main(){
   InitWindow(WINDOW_WIDTH,WINDOW_HEIGHT,"Intro");
   init_game();
+  whack_init();
 
   while(!WindowShouldClose()){
     Vector2 mouse_hitbox = GetMousePosition();
@@ -56,6 +60,10 @@ int main(){
       case CHOOSE_GAME_SCREEN:
       choose_game_collision(mouse_hitbox);
       break;
+
+      case WHACK_SCREEN:
+      whack_update();
+      break;
     }
     BeginDrawing();
     ClearBackground(BLACK);
@@ -67,6 +75,10 @@ int main(){
 
       case CHOOSE_GAME_SCREEN:
       choose_game_draw();
+      break;
+
+      case WHACK_SCREEN:
+      whack_draw();
       break;
     }
 
@@ -142,7 +154,9 @@ void choose_game_collision(Vector2 mouse){
   for(int i = 0; i < number_of_games; i++){
     if(CheckCollisionPointRec(mouse,screen.games[i].collision)){
       if(IsMouseButtonPressed(0)){
-        printf("%s\n",screen.games[i].text);
+        if(!(strcmp(screen.games[i].text,"Whack"))){
+          screen.logic = WHACK_SCREEN;
+        }
       }
     }
   }
