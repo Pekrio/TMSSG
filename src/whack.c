@@ -30,60 +30,61 @@ typedef struct {
 // Local Variables
 
 // System Wide
-short WINDOW_WIDTH = 800;
-short WINDOW_HEIGHT = 600;
+static short WINDOW_WIDTH = 800;
+static short WINDOW_HEIGHT = 600;
 
-bool win = false;
+static bool win = false;
 
 // Players
-Player player1 = {0};
+static Player player1 = {0};
 
-Player player2 = {0};
+static Player player2 = {0};
 
 // Timers
-Timer player1_move_timer = {0};
+static Timer player1_move_timer = {0};
 
-Timer player2_move_timer = {0};
-Timer player2_attack_timer = {0};
-bool p2ismoving = false;
-bool p2afk = false;
-double p2now = 1000;
-double p2_disapper_cooldown = 0.3;
+static Timer player2_move_timer = {0};
+static Timer player2_attack_timer = {0};
+static bool p2ismoving = false;
+static bool p2afk = false;
+static double p2now = 1000;
+static double p2_disapper_cooldown = 0.3;
 
 
 // Extras
-Line player1line = {0};
+static Line player1line = {0};
 
 // Functions Declaration
-void init_game(void);
+void whack_init(void);
 
-void all_draw(void);
-void draw_player1_line(void);
-void draw_life(void);
+void whack_draw(void);
+static void draw_player1_line(void);
+static void draw_life(void);
 
-void input(void);
+static void input(void);
 
-void attack(void);
-void player2_attack(void);
+static void attack(void);
+static void player2_attack(void);
 
-void all_timers(void);
+static void all_timers(void);
 
-void update_player1_move_timer(void);
-void activate_player1_move_timer(void);
-void deactivate_player1_move_timer(void);
+static void update_player1_move_timer(void);
+static void activate_player1_move_timer(void);
+static void deactivate_player1_move_timer(void);
 
-void update_player2_move_timer(void);
-void activate_player2_move_timer(void);
-void deactivate_player2_move_timer(void);
+static void update_player2_move_timer(void);
+static void activate_player2_move_timer(void);
+static void deactivate_player2_move_timer(void);
 
-void update_player2_attack_timer(void);
-void activate_player2_attack_timer(void);
-void deactivate_player2_attack_timer(void);
+static void update_player2_attack_timer(void);
+static void activate_player2_attack_timer(void);
+static void deactivate_player2_attack_timer(void);
 
-void change_player2(void);
-void check_player2_afk(void);
+static void change_player2(void);
+static void check_player2_afk(void);
+static void check_win(void);
 
-void init_game() {
+void whack_init() {
   player1.direction = NONE;
   player1.old_direction = NONE;
   player1.pos = (Vector2){WINDOW_WIDTH / 2, WINDOW_HEIGHT / 2};
@@ -116,28 +117,20 @@ void init_game() {
   player1line.direction = NONE;
 }
 
-int check_win() {
+static void check_win() {
   if (player1.life <= 0 || player2.life <= 0) {
     win = true;
   }
 }
-int main*() {
-  InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Whack");
-  init_game();
-  while (!WindowShouldClose()) {
-    BeginDrawing();
-    ClearBackground(BLACK);
-    all_draw();
-    EndDrawing();
+void whack_update() {
     if (!win) {
       input();
       all_timers();
     }
     check_win();
-  }
 }
 
-void all_draw() {
+void whack_draw() {
   if (!win) {
     if (player2.direction != NONE) {
       DrawCircleV(player2.pos, player2.radius, player2.color);
@@ -159,7 +152,7 @@ void all_draw() {
   }
 }
 
-void draw_life() {
+static void draw_life() {
   for (int i = 0; i < player1.life; i++) {
     DrawRectangleV((Vector2){20 + (20 * i), 20}, (Vector2){10, 20},
                    player1.color);
@@ -170,7 +163,7 @@ void draw_life() {
   }
 }
 
-void draw_player1_line() {
+static void draw_player1_line() {
   switch (player1.direction) {
   case UP:
     player1line.startPos =
@@ -203,7 +196,7 @@ void draw_player1_line() {
   }
 }
 
-void change_player2() {
+static void change_player2() {
   switch (player2.old_direction) {
   case UP:
     player2.pos = (Vector2){(WINDOW_WIDTH / 2),
@@ -229,7 +222,7 @@ void change_player2() {
   }
 }
 
-void input() {
+static void input() {
 
   bool player1_up_pressed = IsKeyPressed(KEY_UP);
   bool player1_down_pressed = IsKeyPressed(KEY_DOWN);
@@ -287,36 +280,36 @@ void input() {
   attack();
 }
 
-void player1_attack() {
+static void player1_attack() {
   if (player1line.direction == player2.direction && IsKeyPressed(KEY_SPACE) &&
       player1line.direction != NONE) {
     player2.life -= 2;
   }
 }
 
-void attack() {
+static void attack() {
   player1_attack();
   player2_attack();
 }
 
-void all_timers() {
+static void all_timers() {
   update_player1_move_timer();
   update_player2_move_timer();
   update_player2_attack_timer();
   check_player2_afk();
 }
 
-void activate_player1_move_timer() {
+static void activate_player1_move_timer() {
   player1_move_timer.active = true;
   player1_move_timer.start_time = GetTime();
 }
 
-void deactivate_player1_move_timer() {
+static void deactivate_player1_move_timer() {
   player1_move_timer.active = false;
   player1_move_timer.start_time = 0;
 }
 
-void update_player1_move_timer() {
+static void update_player1_move_timer() {
   if (player1_move_timer.active) {
     if (GetTime() - player1_move_timer.start_time >=
         player1_move_timer.duration) {
@@ -326,17 +319,17 @@ void update_player1_move_timer() {
   }
 }
 
-void activate_player2_attack_timer() {
+static void activate_player2_attack_timer() {
   player2_attack_timer.active = true;
   player2_attack_timer.start_time = GetTime();
 }
 
-void deactivate_player2_attack_timer() {
+static void deactivate_player2_attack_timer() {
   player2_attack_timer.active = false;
   player2_attack_timer.start_time = 0;
 }
 
-void update_player2_attack_timer() {
+static void update_player2_attack_timer() {
   if (player2_attack_timer.active) {
     if (GetTime() - player2_attack_timer.start_time >=
         player2_attack_timer.duration) {
@@ -346,17 +339,17 @@ void update_player2_attack_timer() {
   }
 }
 
-void activate_player2_move_timer() {
+static void activate_player2_move_timer() {
   player2_move_timer.active = true;
   player2_move_timer.start_time = GetTime();
 }
 
-void deactivate_player2_move_timer() {
+static void deactivate_player2_move_timer() {
   player2_move_timer.active = false;
   player2_move_timer.start_time = 0;
 }
 
-void update_player2_move_timer() {
+static void update_player2_move_timer() {
   if (player2_move_timer.active) {
     if (GetTime() - player2_move_timer.start_time >=
         player2_move_timer.duration) {
@@ -366,13 +359,13 @@ void update_player2_move_timer() {
   }
 }
 
-void check_player2_afk() {
+static void check_player2_afk() {
   if (GetTime() - p2now >= p2_disapper_cooldown) {
     player2.direction = NONE;
   }
 }
 
-void player2_attack() {
+static void player2_attack() {
   if (p2ismoving) {
     if (player2_attack_timer.active == false) {
       activate_player2_attack_timer();
