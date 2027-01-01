@@ -121,7 +121,7 @@ int check_win() {
     win = true;
   }
 }
-int main() {
+int main*() {
   InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Whack");
   init_game();
   while (!WindowShouldClose()) {
